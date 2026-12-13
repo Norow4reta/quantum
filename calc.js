@@ -129,21 +129,25 @@ function evalExpr(src) {
   const v = expr(); if (i < toks.length) throw 0; return v;
 }
 
-function renderCalc() {
-  setView('calc');
+const lessonQuote = t => LANG === 'en' ? '“' + t + '”' : '«' + t + '»';
+function fcardHTML(id, withLink = true) {
+  const T = CTL(), f = FORMS[id], [t, fm, inp] = T.f[id];
+  return `<article class="fcard" data-f="${id}"><h3>${t}</h3><p class="f">${fm}</p>
+    ${withLink && f.lesson && BY[f.lesson] ? `<a class="qmeta" href="#${f.lesson}">${T.from} ${lessonQuote(BY[f.lesson].title)}</a>` : ''}
+    <div class="fin">${Object.entries(f.inp).map(([k, v]) => `<label>${inp[k]}<input type="number" step="any" data-k="${k}" value="${v}"></label>`).join('')}
+    ${f.part ? `<label>${T.part}<select data-p>${Object.entries(T.parts).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="fout"></div></article>`;
+}
+function freeHTML(start = 'h*c/(500e-9)/eV') {
   const T = CTL();
-  $('#cc').innerHTML = `<h1>${T.title}</h1><p class="lead">${T.lead}</p>
-    <div class="calcgrid">${Object.entries(FORMS).map(([id, f]) => {
-      const [t, fm, inp] = T.f[id];
-      return `<article class="fcard" data-f="${id}"><h3>${t}</h3><p class="f">${fm}</p>
-        ${f.lesson && BY[f.lesson] ? `<a class="qmeta" href="#${f.lesson}">${T.from} ${LANG === "en" ? "“" + BY[f.lesson].title + "”" : "«" + BY[f.lesson].title + "»"}</a>` : ''}
-        <div class="fin">${Object.entries(f.inp).map(([k, v]) => `<label>${inp[k]}<input type="number" step="any" data-k="${k}" value="${v}"></label>`).join('')}
-        ${f.part ? `<label>${T.part}<select data-p>${Object.entries(T.parts).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>` : ''}</div>
-        <div class="fout"></div></article>`;
-    }).join('')}</div>
-    <h2 class="sec">${T.free}</h2><p class="qmeta">${T.freeHelp}</p>
-    <div class="freecalc"><input id="fx" value="h*c/(500e-9)/eV" spellcheck="false" autocomplete="off"><button class="btn pri" id="fgo">${T.calc}</button></div><div class="fres" id="fres"></div>
-    <h2 class="sec">${T.consts}</h2><div class="ctab">${Object.entries(CONST).map(([k, [v, u]]) => `<button class="cst" data-c="${k}"><b>${k}</b><span>${sci(v, 4)} ${lu(' ' + u).trim()}</span></button>`).join('')}</div>`;
+  return `<div class="freecalc"><input class="fx" value="${start}" spellcheck="false" autocomplete="off" aria-label="${T.free}"><button class="btn pri fgo">${T.calc}</button></div><div class="fres" aria-live="polite"></div>`;
+}
+function constsHTML() {
+  return `<div class="ctab">${Object.entries(CONST).map(([k, [v, u]]) => `<button class="cst" data-c="${k}"><b>${k}</b><span>${sci(v, 4)} ${lu(' ' + u).trim()}</span></button>`).join('')}</div>`;
+}
+/* wires formula cards, the free calculator and constant buttons inside root */
+function wireCalc(root) {
+  const T = CTL();
   const runF = card => {
     const id = card.dataset.f, f = FORMS[id], L = T.f[id][3], vals = {};
     card.querySelectorAll('input').forEach(i => { vals[i.dataset.k] = parseFloat(i.value); });
@@ -152,12 +156,21 @@ function renderCalc() {
     const r = f.run(vals, L, m);
     card.querySelector('.fout').innerHTML = `<div class="fres1">${r.out.map((o, k) => `<div><span>${L[Math.min(k, L.length - 1)]}</span><b>${lu(o)}</b></div>`).join('')}</div><p class="fsub"><b>${T.sub}:</b> ${lu(r.sub)}</p>`;
   };
-  $$('.fcard').forEach(card => { card.addEventListener('input', () => runF(card)); runF(card); });
-  const free = () => { try { const v = evalExpr($('#fx').value); $('#fres').innerHTML = `= <b>${nf(v, 5)}</b>`; } catch (e) { $('#fres').innerHTML = `<span class="qmeta">${T.err}</span>`; } };
-  $('#fgo').onclick = free; $('#fx').onkeydown = e => { if (e.key === 'Enter') free(); };
-  $$('.cst').forEach(b => b.onclick = () => { const x = $('#fx'); x.value += b.dataset.c; x.focus(); });
-  free();
+  root.querySelectorAll('.fcard').forEach(card => { card.addEventListener('input', () => runF(card)); runF(card); });
+  const fx = root.querySelector('.fx'), fres = root.querySelector('.fres');
+  if (fx) {
+    const free = () => { try { const v = evalExpr(fx.value); fres.innerHTML = `= <b>${nf(v, 5)}</b>`; } catch (e) { fres.innerHTML = `<span class="qmeta">${T.err}</span>`; } };
+    root.querySelector('.fgo').onclick = free; fx.onkeydown = e => { if (e.key === 'Enter') free(); };
+    root.querySelectorAll('.cst').forEach(b => b.onclick = () => { fx.value += b.dataset.c; fx.focus(); });
+    free();
+  }
 }
-
-/* calc.js и lab.js грузятся после app.js: если страницу открыли сразу на #calc или #journal, перерисовываем. */
-if (/^#(calc|journal)$/.test(location.hash)) route();
+function renderCalc() {
+  setView('calc');
+  const T = CTL();
+  $('#cc').innerHTML = `<h1>${T.title}</h1><p class="lead">${T.lead}</p>
+    <div class="calcgrid">${Object.keys(FORMS).map(id => fcardHTML(id)).join('')}</div>
+    <h2 class="sec">${T.free}</h2><p class="qmeta">${T.freeHelp}</p>${freeHTML()}
+    <h2 class="sec">${T.consts}</h2>${constsHTML()}`;
+  wireCalc($('#cc'));
+}

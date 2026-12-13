@@ -303,6 +303,50 @@ header .wrap{gap:12px}
 @media(min-width:1100px){header .wrap{flex-wrap:nowrap}}
 @media(max-width:600px){header .wrap{gap:6px}.brand small{display:none}.topnav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:none;font-size:13px}}
 .dlab{position:absolute;transform:translate(-50%,-50%);font:600 12px Manrope,sans-serif;color:#9aa0ad;background:var(--field);padding:0 4px;pointer-events:none}
+/* v4: units */
+.cmode[hidden],.calcfab[hidden]{display:none!important}
+.unit{border-bottom:1.5px dotted var(--cyan2);cursor:help;border-radius:2px;transition:background .15s}
+.unit:hover,.unit:focus-visible{background:color-mix(in srgb,var(--cyan) 18%,transparent);outline:none}
+.utip{position:absolute;z-index:30;max-width:300px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.45;display:none;flex-direction:column;gap:4px;pointer-events:none}
+.utip.on{display:flex}.utip b{font-size:15px}.utip .uq{color:var(--mut)}.utip .upx{font-family:"Courier New",monospace;font-size:13px}.utip em{color:var(--cyan2);font-style:normal;font-size:12.5px}
+.ucard h2 .usym{font:600 18px "Courier New",monospace;color:var(--cyan2);margin-left:6px}.ucard h3{font-size:15px;margin:14px 0 4px}.ucard p{margin:0 0 4px}.ucard .upx{font-family:"Courier New",monospace}
+.ucard a{color:var(--cyan2)}
+/* v4: calculator in a lesson */
+.cmode{display:inline-flex;align-items:center;gap:6px;background:var(--field2);border:1px solid #3a4253;color:#e9ecf3;border-radius:8px;padding:8px 12px;min-height:40px;font:700 13.5px Manrope,sans-serif;cursor:pointer}
+.cmode[aria-pressed=true]{border-color:var(--cyan);color:#bff3fa}
+.calcfab{position:fixed;right:18px;bottom:18px;z-index:15;display:inline-flex;align-items:center;gap:8px;background:var(--cyan);color:#062a31;border:0;border-radius:999px;padding:12px 18px;font:800 14px Manrope,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;min-height:48px}
+.calc-open .calcfab{display:none}
+.cdrawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:16;background:var(--card);color:var(--ink);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.25);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column}
+.cdrawer.on{transform:none}
+.cdh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--field);color:#e9ecf3}.cdh h2{font-size:18px;margin:0}.cdh .back{font-size:22px;line-height:1;padding:6px 14px}
+.cdb{overflow:auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:12px}.cdb h3{margin:6px 0 0;font-size:16px}.cdb .ctab{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:0}.cdb .fres{margin:4px 0}
+@media(min-width:1100px){body.calc-open #lesson{padding-right:420px}}
+@media(max-width:700px){.cdrawer{top:auto;width:100vw;height:72vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(105%)}}
+.cmchoice{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.cmopt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--soft);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;font:inherit}
+.cmopt:hover,.cmopt:focus-visible{border-color:var(--cyan)}.cmopt b{font-size:16px}.cmopt span{color:var(--mut);font-size:14px}.cmopt svg{color:var(--cyan2);width:26px;height:26px}
+.cmopt.last{border-color:color-mix(in srgb,var(--cyan) 55%,var(--line))}
+/* v4: world-line skies */
+html{background:var(--bg)}body{background:transparent}
+.wlsky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .6s}
+.hero>.wrap,.lbar>.wrap{position:relative}.lbar{position:relative;overflow:hidden}
+.sky-page{position:fixed;z-index:-1;opacity:.16}
+@media(prefers-color-scheme:dark){.sky-page{opacity:.4}}:root[data-theme=dark] .sky-page{opacity:.4}:root[data-theme=light] .sky-page{opacity:.16}
+.sky-bar{opacity:.75}
+body:not([data-world=alpha]) .hero::before{opacity:0}
+body.wlshift .wlsky{animation:wlshift 1.2s ease}
+@keyframes wlshift{0%{opacity:0;filter:hue-rotate(160deg) blur(6px)}40%{opacity:1;filter:hue-rotate(60deg) blur(2px)}100%{filter:none}}
+.wlcard .sky{font-size:14px;color:var(--mut);margin:0}
+@media(prefers-reduced-motion:reduce){body.wlshift .wlsky{animation:none}.cdrawer{transition:none}}
+/* v4: feedback */
+.fbline{margin:28px 0 0;font-size:13.5px;color:var(--mut)}
+.lnkb{background:none;border:0;padding:0 2px;color:var(--cyan2);text-decoration:underline;font:inherit;cursor:pointer;min-height:auto}
+.fbrate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;font-size:14.5px;color:var(--mut)}
+.fbstars{display:inline-flex;gap:2px}.fbstar{background:none;border:0;padding:4px;color:#e0a63a;cursor:pointer;min-height:auto;display:inline-flex}.fbstar:hover{transform:scale(1.12)}
+.fbm h2{margin-top:0}.fbkinds{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 14px Manrope,sans-serif;cursor:pointer;min-height:36px}.chip.on{background:var(--cyan);border-color:var(--cyan);color:#062a31}
+.fbl{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}.fbtech{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
+.fbnote{font-size:13px;margin-top:8px}.fberr{color:var(--bad);font-size:14px;min-height:1em;margin:4px 0}
 </style>
 </head>
 <body data-view="home">
@@ -389,5 +433,9 @@ header .wrap{gap:12px}
 <script src="app.js"></script>
 <script src="lab.js"></script>
 <script src="calc.js"></script>
+<script src="units.js"></script>
+<script src="lcalc.js"></script>
+<script src="feedback.js"></script>
+<script src="bg.js"></script>
 </body>
 </html>
