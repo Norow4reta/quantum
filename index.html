@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Квантовая лаборатория</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%23a8322b%22/%3E%3Ccircle cx=%2215%22 cy=%2215%22 r=%224%22 fill=%22white%22/%3E%3Cellipse cx=%2215%22 cy=%2215%22 rx=%2212%22 ry=%225%22 fill=%22none%22 stroke=%22white%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Интерактивный курс квантовой физики на русском, украинском и английском языках в виде дерева уроков, как в шахматных уроках: блоки открываются по мере прохождения, а тест позволяет пропустить известное. В каждом уроке есть объяснения от нарисованной ведущей-учёной, симуляции (фотоэффект, двухщелевой опыт, туннелирование, спин, неравенства Белла), короткие тесты и список научных статей с кратким содержанием.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -80,8 +81,6 @@ select.hbtn{font-weight:700;cursor:pointer}select.hbtn option{color:#1b1c21}
 .about p{margin:0;color:var(--mut)}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding:18px 0 28px}
 /* lesson */
-#lesson{display:none}
-body.inlesson #home{display:none}body.inlesson #lesson{display:block}
 .lbar{background:var(--field);color:#e9ecf3}
 .lbar .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .lbar h2{font-size:clamp(22px,3.2vw,32px);color:#fff;margin-right:auto}
@@ -160,64 +159,183 @@ table.bt td,table.bt th{padding:6px 8px;border-bottom:1px solid var(--line);text
 .kur[data-mood=surprised] :is(.v-eo,.v-bu,.v-mo){display:inline}
 .kur .v-eo{animation:blink 5s infinite;transform-origin:100px 104px}
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+
+/* views */
+.view{display:none}
+body[data-view=home] #home,body[data-view=lesson] #lesson,body[data-view=cheats] #cheats,body[data-view=review] #review,body[data-view=gadget] #gadget{display:block}
+.topnav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.topnav a:hover{background:rgba(255,255,255,.14)}.topnav a.on{background:rgba(0,0,0,.22)}
+.badge{background:#ffb36b;color:#2a0f0c;border-radius:10px;padding:0 7px;font-size:12px;font-weight:800}
+.xp{display:flex;flex-direction:column;gap:3px;min-width:150px;font-size:12px}
+.xp div{display:flex;justify-content:space-between;gap:8px}
+#xpbar{height:8px;background:rgba(0,0,0,.28);border-radius:4px;overflow:hidden;position:relative}
+#xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb36b,#fff2c8);border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+#xpbar.glow{animation:glow 1s}
+@keyframes glow{30%{box-shadow:0 0 14px 3px #ffd08a}}
+.nix{cursor:pointer}.nix.roll span{color:#ffe0b8;text-shadow:0 0 10px #ff9a4a,0 0 2px #fff}
+.fxp{position:absolute;z-index:40;transform:translateX(-50%);font:800 16px Manrope;color:#ffb36b;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none;animation:fxp 1.4s ease-out forwards}
+@keyframes fxp{to{transform:translate(-50%,-48px);opacity:0}}
+.anim{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.kur.pop{animation:kpop .35s}
+@keyframes kpop{40%{transform:scale(1.06) rotate(-2deg)}}
+.guide .av svg{animation:bob 4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-4px) rotate(1deg)}}
+.node.fresh .c{animation:unlock 1.2s cubic-bezier(.2,.8,.2,1),pulse 2s 1.2s infinite}
+@keyframes unlock{0%{transform:scale(.4) rotate(-30deg);filter:brightness(3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.newtag{position:absolute;top:-8px;left:calc(50% + 18px);background:#ffb36b;color:#2a0f0c;font:800 11px Manrope;font-style:normal;padding:2px 6px;border-radius:6px}
+.map path.lit{stroke-dasharray:6 6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.node.special .c{background:#2a1f45;border-color:#e8b64c;color:#ffe3a1;box-shadow:0 0 18px rgba(232,182,76,.35)}
+.node.special.open .c,.node.special.done .c{background:linear-gradient(135deg,#6b3fa0,#e8b64c);color:#fff}
+.dots span.cur{background:var(--cyan)}
+.qprog{height:6px;background:var(--soft);border-radius:3px;margin:10px 0 4px;overflow:hidden}.qprog i{display:block;height:100%;background:var(--cyan);transition:width .4s}
+.lbar small#lsub{display:block;color:#9aa3b5;font-size:14px;margin-top:6px}
+.task{margin:16px 0;padding:14px 16px;border-radius:12px;border:2px dashed var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,var(--card));max-width:760px}
+.task .pill{float:right;margin-left:10px;font-size:13px;font-weight:800;padding:2px 10px;border-radius:10px;background:var(--soft)}
+.task.ok{border-style:solid;border-color:var(--ok)}.task.ok .pill{background:var(--ok);color:#fff}
+.task.flash{animation:kpop .5s}
+.cp{margin:18px 0;padding:16px;border-radius:14px;background:var(--soft);max-width:760px}
+.cp .cph{font-weight:800;color:var(--red2);font-size:14px}
+.cp h3{font:700 18px/1.35 Manrope;margin:6px 0 12px}
+.btn[disabled].pri{opacity:.6}
+.note{color:var(--mut);font-size:14px;max-width:900px}
+details{margin:6px 0 10px}summary{cursor:pointer;font-weight:700;color:var(--cyan2);min-height:32px}
+dl{margin:8px 0 0;display:grid;gap:4px}dt{font-weight:800;font-size:13px;color:var(--red2);margin-top:6px}dd{margin:0}
+/* toast */
+#toast{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;gap:10px;align-items:flex-end;max-width:min(420px,calc(100vw - 32px));transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#toast.on{transform:none}
+#toast .av{width:76px;flex:none}
+#toast .bub{margin:0}
+#toast .bub::after{bottom:16px}
+#toast .x{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:18px}
+.eggf{display:block;margin-top:6px;font-weight:800;color:var(--red)}
+/* celebration */
+#cele{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.72);display:none;align-items:center;justify-content:center;padding:16px}
+#cele.on{display:flex}
+#cele canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.cbox{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:440px;width:100%;text-align:center;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.cbox .av{width:120px;margin:-70px auto 6px;background:var(--soft);border-radius:50%;overflow:hidden;border:4px solid var(--card)}
+.cbox h2{font-size:26px}.csub{color:var(--mut);margin:6px 0}
+.cxp{font:700 44px Unbounded;color:var(--red2);margin:8px 0}
+.crank{display:grid;gap:6px;margin:10px 0}.crank span{font-weight:800}
+.cbar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.cbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),#ffb36b);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.crank small{color:var(--mut)}
+.cline{font-style:italic}
+/* sections */
+.page{padding-block:26px 56px}
+.page h1{font-size:clamp(28px,4vw,42px);margin-bottom:16px}
+.cheats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:18px}
+.sheet{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);overflow:hidden}
+.sheet h3{font-size:17px;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.sheet .g{display:inline-grid;place-items:center;min-width:36px;height:36px;border-radius:50%;background:var(--cyan);color:#062a31;font-size:14px;padding:0 6px}
+.sheet .it{padding:8px 0;border-top:1px solid var(--line)}.sheet .it b{display:block;font-size:14px;color:var(--red2)}
+.sheet .it div{font-size:15px}
+.sheet.locked .sbody{filter:blur(6px);user-select:none;pointer-events:none}
+.veil{position:absolute;inset:56px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mut);font-weight:700;text-align:center;padding:16px}
+.sheet.special .g{background:linear-gradient(135deg,#6b3fa0,#e8b64c);color:#fff}
+.boxes{margin:18px 0;max-width:560px}.bx{display:grid;grid-template-columns:7em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.bx i{display:block;height:12px;border-radius:6px;background:var(--cyan);min-width:2px}.bx b{text-align:right}
+.teaser{margin-top:22px;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(107,63,160,.45),rgba(232,182,76,.25));border:1px solid rgba(232,182,76,.5)}
+.teaser h3{color:#ffe3a1;font-size:17px;margin-bottom:6px}.teaser p{margin:0 0 10px;color:#d8d2e8;font-size:15px}
+.teaser .btn{background:#e8b64c;border-color:#e8b64c;color:#2a1f45}
+body.special .lbar{background:linear-gradient(120deg,#1d1433,#3a2160)}
+body.special .tab[aria-selected=true]{background:#e8b64c;color:#2a1f45}
+body.special .f{border-left-color:#e8b64c}
+.ghead{background:var(--field);color:#fff;border-radius:16px;padding:22px;margin-bottom:18px;background-image:repeating-linear-gradient(90deg,transparent 0 40px,rgba(255,179,107,.05) 40px 41px)}
+.ghead .lead{color:#c3c9d6;margin:10px 0 0}
+h2.sec{font-size:22px;margin:26px 0 12px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer .fl{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer button.lnk{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mut);min-height:36px}
+footer a{color:var(--mut)}
+.pw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0}
+@media(max-width:760px){.pw{grid-template-columns:minmax(0,1fr)}}
+.pw canvas{height:320px}
+.pw .ctrl{display:flex;flex-direction:column;align-items:stretch;gap:10px}.pw .ctrl .row{flex-wrap:wrap}
+.dmail{display:flex;gap:8px;flex-wrap:wrap;width:100%}.dmail input{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.bignix{display:flex;justify-content:center;gap:4px;background:#160806;padding:14px;border-radius:12px;margin:0 14px 14px}
+.bignix span{font:700 clamp(26px,5vw,44px)/1 'Courier New',monospace;color:#ffb36b;text-shadow:0 0 12px #ff7a2a,0 0 3px #fff;width:.7em;text-align:center}
+.flashw{animation:flashw .9s}
+@keyframes flashw{20%{filter:brightness(3) hue-rotate(40deg)}}
+@media(prefers-reduced-motion:reduce){.anim,.shake,.kur.pop,.node.fresh .c,.map path.lit,.guide .av svg{animation:none!important}}
 </style>
 </head>
-<body>
+<body data-view="home">
 <header><div class="wrap">
   <a class="brand" href="#map"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="4" fill="#fff"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6" transform="rotate(60 15 15)"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6" transform="rotate(-60 15 15)"/></svg><span><b data-i="title">Квантовая лаборатория</b><br><small data-i="brandSub">уроки с Макисе Курису</small></span></a>
-  <div class="meter" title="Доля пройденного курса"><span data-i="progress">Прогресс</span><div class="nix" id="nix"></div></div>
+  <nav class="topnav"><a href="#map" data-v="home" data-i="navMap">Карта</a><a href="#cheats" data-v="cheats" data-i="navCheats">Шпаргалки</a><a href="#review" data-v="review"><span data-i="navReview">Повторение</span><span class="badge" id="revN" hidden>0</span></a></nav>
+  <div class="xp"><div><b id="rank"></b><span id="xpn"></span></div><div id="xpbar"><i></i></div></div>
+  <div class="meter" title="Divergence"><div class="nix" id="nix"></div></div>
+  <button class="hbtn" id="snd"></button>
   <select class="hbtn" id="lang" aria-label="Язык / Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option></select>
-  <button class="hbtn" id="reset" data-i="reset">Сбросить прогресс</button>
 </div></header>
 
-<main id="home">
+<main id="home" class="view">
 <section class="hero"><div class="wrap hgrid">
   <div>
     <div class="map" id="map"></div>
-    <div class="legend"><span><i style="background:var(--red)"></i><b data-i="legOpen">Доступно</b></span><span><i style="background:var(--cyan)"></i><b data-i="legDone">Пройдено</b></span><span><i style="border:2px dashed var(--cyan)"></i><b data-i="legSkip">Пропущено тестом</b></span><span><i style="background:#3a4253"></i><b data-i="legLock">Закрыто</b></span><span><i style="border:2px dotted #5b6478"></i><b data-i="legSoon">Скоро</b></span></div>
+    <div class="legend"><span><i style="background:var(--red)"></i><b data-i="legOpen"></b></span><span><i style="background:var(--cyan)"></i><b data-i="legDone"></b></span><span><i style="border:2px dashed var(--cyan)"></i><b data-i="legSkip"></b></span><span><i style="background:#3a4253"></i><b data-i="legLock"></b></span><span><i style="border:2px dotted #5b6478"></i><b data-i="legSoon"></b></span></div>
   </div>
   <div class="side">
-    <h1 data-i="h1">Квантовая механика, шаг за шагом</h1>
-    <p class="lead" data-i="lead">Дерево уроков от фотоэффекта до неравенств Белла. Каждый блок — объяснения, живые симуляции, короткий тест и настоящие научные статьи. Знаешь тему — сдай тест-пропуск.</p>
+    <h1 data-i="h1"></h1>
+    <p class="lead" data-i="lead"></p>
     <div class="guide">
       <div class="av" id="heroAv"></div>
-      <div class="bub"><b class="n" data-i="who">Курису</b><span id="heroSay"></span></div>
+      <div class="bub"><b class="n" data-i="who"></b><span id="heroSay"></span></div>
     </div>
-    <button class="cta" id="go" data-i="cta">Продолжить обучение →</button>
-    <div class="stats"><div><b id="stDone">0</b><span data-i="stDone">блоков пройдено</span></div><div><b id="stTotal">0</b><span data-i="stTotal">доступно в курсе</span></div><div><b id="stPapers">0</b><span data-i="stPapers">научных статей</span></div></div>
+    <button class="cta" id="go" data-i="cta"></button>
+    <div class="stats"><div><b id="stDone">0</b><span data-i="stDone"></span></div><div><b id="stTotal">0</b><span data-i="stTotal"></span></div><div><b id="stPapers">0</b><span data-i="stPapers"></span></div></div>
+    <div class="teaser" id="teaser"><h3 data-i="teaserH"></h3><p data-i="teaserP"></p><button class="btn" id="teaserBtn"></button></div>
   </div>
 </div></section>
-
 <section class="about wrap">
-  <h2 data-i="aboutH">Как устроено обучение</h2>
+  <h2 data-i="aboutH"></h2>
   <div class="cols">
-    <div><h3 data-i="a1h">Дерево знаний</h3><p data-i="a1p">Блоки открываются по порядку, как уроки в шахматной школе. Пройденный блок открывает следующие. Ветки ведут к прикладным темам вроде туннелирования.</p></div>
-    <div><h3 data-i="a2h">Тест-пропуск</h3><p data-i="a2p">Нажми на закрытый блок и ответь на вопросы по нему и всему, что до него. 80% верных ответов — и блок вместе с предыдущими засчитан.</p></div>
-    <div><h3 data-i="a3h">Статьи-первоисточники</h3><p data-i="a3p">К каждому блоку приложены оригинальные работы с DOI и arXiv и кратким пересказом. Ссылки проверены по базе Crossref.</p></div>
+    <div><h3 data-i="a1h"></h3><p data-i="a1p"></p></div>
+    <div><h3 data-i="a2h"></h3><p data-i="a2p"></p></div>
+    <div><h3 data-i="a3h"></h3><p data-i="a3p"></p></div>
   </div>
 </section>
-<footer><div class="wrap" data-i="footer">Фанатский учебный проект. Образ Курису нарисован заново в упрощённом стиле, все реплики оригинальные. Прогресс хранится только в этом браузере.</div></footer>
 </main>
 
-<main id="lesson">
+<main id="lesson" class="view">
   <div class="lbar"><div class="wrap">
-    <button class="back" id="back" data-i="back">← Карта</button>
-    <h2 id="lt"></h2>
+    <button class="back" id="back" data-i="back"></button>
+    <h2><span id="lt"></span><small id="lsub"></small></h2>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-t="learn" data-i="tabLearn">Урок</button>
-      <button class="tab" role="tab" data-t="quiz" data-i="tabQuiz">Тест</button>
-      <button class="tab" role="tab" data-t="papers" id="tabP">Статьи</button>
+      <button class="tab" role="tab" data-t="learn" data-i="tabLearn"></button>
+      <button class="tab" role="tab" data-t="quiz" data-i="tabQuiz"></button>
+      <button class="tab" role="tab" data-t="papers" id="tabP"></button>
     </div>
   </div></div>
   <div class="wrap lbody" id="lb"></div>
 </main>
 
+<main id="cheats" class="view"><div class="wrap page"><h1 data-i="navCheats"></h1><div id="ch"></div></div></main>
+<main id="review" class="view"><div class="wrap page"><h1 data-i="navReview"></h1><p class="note" data-i="revAbout"></p><div id="rv"></div></div></main>
+<main id="gadget" class="view"><div class="wrap page" id="gd"></div></main>
+
+<footer><div class="wrap"><span data-i="footer"></span><span class="fl"><a href="#phonewave" data-i="gadgetLink"></a><span id="eggs"></span><button class="lnk" id="reset" data-i="reset"></button></span></div></footer>
+
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="cele"></div>
 
 <script src="i18n.js"></script>
+<script src="ui2.js"></script>
 <script src="course.js"></script>
 <script src="course.en.js"></script>
 <script src="course.uk.js"></script>
+<script src="deep.ru.js"></script>
+<script src="deep.en.js"></script>
+<script src="deep.uk.js"></script>
+<script src="strings.js"></script>
+<script src="gadget.js"></script>
+<script src="widgets.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
