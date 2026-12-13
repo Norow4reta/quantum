@@ -162,7 +162,7 @@ table.bt td,table.bt th{padding:6px 8px;border-bottom:1px solid var(--line);text
 
 /* views */
 .view{display:none}
-body[data-view=home] #home,body[data-view=lesson] #lesson,body[data-view=cheats] #cheats,body[data-view=review] #review,body[data-view=gadget] #gadget{display:block}
+body[data-view=home] #home,body[data-view=lesson] #lesson,body[data-view=cheats] #cheats,body[data-view=review] #review,body[data-view=gadget] #gadget,body[data-view=journal] #journal,body[data-view=calc] #calc{display:block}
 .topnav{display:flex;gap:4px;flex-wrap:wrap}
 .topnav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .topnav a:hover{background:rgba(255,255,255,.14)}.topnav a.on{background:rgba(0,0,0,.22)}
@@ -262,12 +262,53 @@ footer a{color:var(--mut)}
 .flashw{animation:flashw .9s}
 @keyframes flashw{20%{filter:brightness(3) hue-rotate(40deg)}}
 @media(prefers-reduced-motion:reduce){.anim,.shake,.kur.pop,.node.fresh .c,.map path.lit,.guide .av svg{animation:none!important}}
+/* v3: wrong-answer breakdown, world lines, journal, calculator, superstring widgets */
+.wrongbox{margin-top:12px;padding:12px 14px;border-radius:10px;border:2px solid var(--red2);background:light-dark(#fbeceb,#2a1b1b);font-size:15px}
+.wrongbox .wh{font-size:14px;color:var(--mut);margin-bottom:4px}.wrongbox .wh b{color:var(--ink)}.wrongbox p{margin:4px 0}
+.wlcard{margin-top:18px;padding:16px 18px;border-radius:14px;border:2px solid var(--red);background:var(--card)}
+.wlcard .wlh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
+.wlcard .wlv{font:700 20px "Courier New",monospace;color:#ffb15a;background:#1a0e08;padding:2px 8px;border-radius:6px;letter-spacing:2px;text-shadow:0 0 8px #ff7a1a}
+.wlcard h3{margin:8px 0 4px}.wlcard p{margin:4px 0}.wlcard .perk{font-weight:700;color:var(--cyan2)}.wlcard .btn{margin-top:8px;display:inline-block;text-decoration:none;color:var(--ink)}
+#gadget .wlcard{margin:0 0 18px}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:12px 0 28px}
+.jcard{padding:16px;border-radius:14px;border:2px dashed var(--line);background:var(--soft)}
+.jcard.on{border-style:solid;border-color:#e8b64c;background:var(--card)}.jcard h3{font-size:17px;margin-bottom:6px}.jcard p{margin:0;font-size:15px}
+h2.sec small{font:600 14px Manrope,sans-serif;color:var(--mut);margin-left:8px}
+.calcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:16px 0}
+.fcard{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}
+.fcard h3{font-size:17px}.fcard .f{margin:0}.fcard a.qmeta{color:var(--cyan2)}
+.fin{display:grid;gap:8px}.fin label{display:grid;gap:2px;font-size:14px;color:var(--mut)}
+.fin input,.fin select,.freecalc input,.mbox textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px;width:100%}
+.fres1{display:grid;gap:4px}.fres1 div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 10px;border-radius:8px;background:var(--soft)}
+.fres1 span{color:var(--mut);font-size:14px}.fres1 b{font-size:16px}.fsub{font-size:13px;color:var(--mut);margin:4px 0 0}
+.freecalc{display:flex;gap:8px;flex-wrap:wrap}.freecalc input{flex:1 1 240px;font-family:"Courier New",monospace}
+.fres{font-size:22px;margin:10px 0 20px;min-height:32px}
+.ctab{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:24px}
+.cst{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;color:var(--ink);font:inherit;cursor:pointer}
+.cst b{display:block;font-family:"Courier New",monospace}.cst span{font-size:13px;color:var(--mut)}
+.mbox textarea{font-family:"Courier New",monospace;font-size:12px;resize:vertical;margin:6px 0}
+.mbox .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.mbox label.btn{cursor:pointer;display:inline-flex;align-items:center}
+.duo{position:relative;height:340px;background:var(--field);margin:0}
+.duo svg{position:absolute;inset:16px 10%;width:80%;height:calc(100% - 32px)}
+.duo line{stroke:#3a4253;stroke-width:.6}.duo line.on{stroke:#e8b64c;stroke-width:1.2}.duo text{fill:#9aa0ad;font-size:4px;text-anchor:middle}
+.dnode{position:absolute;transform:translate(-50%,-50%);border:2px solid #3a4253;background:#232936;color:#dfe3ea;border-radius:999px;padding:6px 12px;font:700 13px Manrope,sans-serif;cursor:pointer;min-height:36px}
+.dnode.m{border-color:#e8b64c}.dnode.seen{border-color:var(--cyan)}.dnode.on{background:#e8b64c;color:#2a1f45;border-color:#e8b64c}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{background:var(--soft)}
+.txt .tbl{display:block;overflow-x:auto}
+@keyframes spin{to{transform:rotate(720deg)}}.brand svg.spin{animation:spin 1s cubic-bezier(.3,.7,.4,1)}
+@media(prefers-reduced-motion:reduce){.brand svg.spin{animation:none}}
+.brand small{display:inline-block;max-width:230px;line-height:1.3}
+.topnav a{padding:8px 9px}
+header .wrap{gap:12px}
+@media(min-width:1100px){header .wrap{flex-wrap:nowrap}}
+@media(max-width:600px){header .wrap{gap:6px}.brand small{display:none}.topnav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}.topnav::-webkit-scrollbar{display:none}.topnav a{flex:none;font-size:13px}}
+.dlab{position:absolute;transform:translate(-50%,-50%);font:600 12px Manrope,sans-serif;color:#9aa0ad;background:var(--field);padding:0 4px;pointer-events:none}
 </style>
 </head>
 <body data-view="home">
 <header><div class="wrap">
   <a class="brand" href="#map"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="4" fill="#fff"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6" transform="rotate(60 15 15)"/><ellipse cx="15" cy="15" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6" transform="rotate(-60 15 15)"/></svg><span><b data-i="title">Квантовая лаборатория</b><br><small data-i="brandSub">уроки с Макисе Курису</small></span></a>
-  <nav class="topnav"><a href="#map" data-v="home" data-i="navMap">Карта</a><a href="#cheats" data-v="cheats" data-i="navCheats">Шпаргалки</a><a href="#review" data-v="review"><span data-i="navReview">Повторение</span><span class="badge" id="revN" hidden>0</span></a></nav>
+  <nav class="topnav"><a href="#map" data-v="home" data-i="navMap">Карта</a><a href="#cheats" data-v="cheats" data-i="navCheats">Шпаргалки</a><a href="#review" data-v="review"><span data-i="navReview">Повторение</span><span class="badge" id="revN" hidden>0</span></a><a href="#calc" data-v="calc" data-i="navCalc">Калькулятор</a></nav>
   <div class="xp"><div><b id="rank"></b><span id="xpn"></span></div><div id="xpbar"><i></i></div></div>
   <div class="meter" title="Divergence"><div class="nix" id="nix"></div></div>
   <button class="hbtn" id="snd"></button>
@@ -318,8 +359,10 @@ footer a{color:var(--mut)}
 <main id="cheats" class="view"><div class="wrap page"><h1 data-i="navCheats"></h1><div id="ch"></div></div></main>
 <main id="review" class="view"><div class="wrap page"><h1 data-i="navReview"></h1><p class="note" data-i="revAbout"></p><div id="rv"></div></div></main>
 <main id="gadget" class="view"><div class="wrap page" id="gd"></div></main>
+<main id="journal" class="view"><div class="wrap page" id="jr"></div></main>
+<main id="calc" class="view"><div class="wrap page" id="cc"></div></main>
 
-<footer><div class="wrap"><span data-i="footer"></span><span class="fl"><a href="#phonewave" data-i="gadgetLink"></a><span id="eggs"></span><button class="lnk" id="reset" data-i="reset"></button></span></div></footer>
+<footer><div class="wrap"><span data-i="footer"></span><span class="fl"><a href="#phonewave" data-i="gadgetLink"></a><a href="#journal" id="eggs"></a><button class="lnk" id="saveBtn" data-i="saveBtn"></button><button class="lnk" id="reset" data-i="reset"></button></span></div></footer>
 
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -334,8 +377,17 @@ footer a{color:var(--mut)}
 <script src="deep.en.js"></script>
 <script src="deep.uk.js"></script>
 <script src="strings.js"></script>
+<script src="super.js"></script>
+<script src="super.tr.js"></script>
+<script src="hints.ru.js"></script>
+<script src="hints.en.js"></script>
+<script src="hints.uk.js"></script>
+<script src="ui3.js"></script>
 <script src="gadget.js"></script>
 <script src="widgets.js"></script>
+<script src="super.w.js"></script>
 <script src="app.js"></script>
+<script src="lab.js"></script>
+<script src="calc.js"></script>
 </body>
 </html>

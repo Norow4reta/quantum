@@ -467,7 +467,7 @@ phonewave(slot, ctx = NOGOAL) {
     if (new TextEncoder().encode(m).length > 36) { log(W.tooLong); SFX.wrong(); return; }
     if (!run) { log(W.needRun); SFX.wrong(); return; }
     SFX.warp(); slot.querySelector('.wid').classList.remove('flashw'); void slot.offsetWidth; slot.querySelector('.wid').classList.add('flashw');
-    const target = (Math.random() * 1.2).toFixed(6);
+    const target = (ctx.dmail && ctx.dmail(m)) || (Math.random() * 1.2).toFixed(6);
     let k = 0; const iv = setInterval(() => { k++; nix([...target].map((ch, i) => ch === '.' ? '.' : (k > 6 + i * 2 ? ch : Math.floor(Math.random() * 10))).join('')); SFX.tick(); if (k > 22) { clearInterval(iv); wl = target; log(W.sent.replace('{m}', m) + ' · ' + W.worldline + ': ' + target); } }, 50);
     q('#pm').value = ''; ctx.goal('dmail');
   };
@@ -509,9 +509,9 @@ phonewave(slot, ctx = NOGOAL) {
 },
 
 /* ---- relativistic time dilation ---- */
-dilation(slot) {
+dilation(slot, ctx = NOGOAL) {
   const g = frame(slot, W.dlW, W.dlH, sl('dv', W.dlV, 0, 0.999, 0.001, 0.8));
-  const upd = () => { const v = +g.q('#dv').value, gm = 1 / Math.sqrt(1 - v * v); g.q('#dvv').textContent = fx(v, 3); g.out.innerHTML = `<span class="k">${W.dlG} <b>${fx(gm, 3)}</b></span><span class="k">${W.dlYear.replace('{y}', fx(gm, 2))}</span><span class="k">${W.dlNote}</span>`; };
+  const upd = () => { const v = +g.q('#dv').value, gm = 1 / Math.sqrt(1 - v * v); if (v >= 0.99) ctx.goal('sr'); g.q('#dvv').textContent = fx(v, 3); g.out.innerHTML = `<span class="k">${W.dlG} <b>${fx(gm, 3)}</b></span><span class="k">${W.dlYear.replace('{y}', fx(gm, 2))}</span><span class="k">${W.dlNote}</span>`; };
   g.q('#dv').oninput = upd; upd();
   const stopL = loop(t => {
     const { c, w, h } = g, v = +g.q('#dv').value, gm = 1 / Math.sqrt(1 - v * v);

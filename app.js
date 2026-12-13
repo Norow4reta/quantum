@@ -34,6 +34,14 @@ function applyLang(l) {
       papers: m.papers && m.papers.map((p, i) => Object.assign({}, p, { s: (o.papers && o.papers[i]) || p.s, d: (o.pd && o.pd[i]) || p.d }))
     });
   });
+  const H = (window.HINTS || {})[LANG] || {};
+  COURSE = COURSE.map(m => {
+    const h = H[m.id]; if (!h) return m;
+    return Object.assign({}, m, {
+      quiz: m.quiz && m.quiz.map((q, i) => h.q && h.q[i] ? Object.assign({}, q, { wr: h.q[i] }) : q),
+      steps: m.steps && m.steps.map((s, i) => s.cp && h.cp && h.cp[i] ? Object.assign({}, s, { cp: Object.assign({}, s.cp, { wr: h.cp[i] }) }) : s)
+    });
+  });
   BY = Object.fromEntries(COURSE.map(m => [m.id, m]));
   REAL = COURSE.filter(m => !m.soon);
   LINES = Object.assign({}, BASE_LINES, tr && tr.lines);
@@ -48,7 +56,9 @@ applyLang(LANG);
 const KEY = 'qlab.v1';
 let P = { done: {}, step: {}, xp: 0, gate: {}, rev: {}, seen: [], snd: true, eggs: {} };
 try { const raw = localStorage.getItem(KEY); if (raw) P = Object.assign(P, JSON.parse(raw)); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const save = () => { P.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+/* world-line perks (set by lab.js after a D-mail) */
+let XPMUL = 1, WPERK = null, SKIPNEED = 0.8;
 const isDone = id => !!P.done[id];
 const isOpen = m => !m.soon && m.req.every(isDone);
 const state = m => m.soon ? 'soon' : P.done[m.id] === 'skip' ? 'skip' : isDone(m.id) ? 'done' : isOpen(m) ? 'open' : 'lock';
@@ -63,6 +73,7 @@ function markDone(id, how) {
 let AC = null;
 function tone(f, d, type = 'sine', v = 0.12, at = 0, f2) {
   if (!P.snd) return;
+  if (WPERK === 'sound') { f *= 0.75; if (f2) f2 *= 0.75; }
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
@@ -84,11 +95,12 @@ const SFX = {
 
 /* ---------- Kurisu avatar (original stylized drawing) ---------- */
 function kurisu(mood = 'neutral') {
+  if (WPERK === 'mood' && mood === 'annoyed') mood = 'happy';
   const eye = (cx) => `
    <g class="v-eo"><ellipse cx="${cx}" cy="105" rx="7.5" ry="9.5" fill="#b07a2a"/><ellipse cx="${cx}" cy="108" rx="4.5" ry="5" fill="#5a3a12"/><circle cx="${cx - 2.6}" cy="101" r="2.6" fill="#fff"/><path d="M${cx - 10} 98 Q${cx} 90 ${cx + 10} 98" stroke="#3a1d17" stroke-width="3" fill="none" stroke-linecap="round"/></g>
    <g class="v-eh"><path d="M${cx - 7.5} 104 A7.5 7.5 0 0 0 ${cx + 7.5} 104Z" fill="#b07a2a"/><circle cx="${cx - 2}" cy="106" r="1.8" fill="#fff"/><path d="M${cx - 10} 104 L${cx + 10} 103" stroke="#3a1d17" stroke-width="3" stroke-linecap="round"/></g>
    <g class="v-ec"><path d="M${cx - 9} 106 Q${cx} 98 ${cx + 9} 106" stroke="#3a1d17" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
-  return `<svg class="kur" data-mood="${mood}" viewBox="0 0 200 220" role="img" aria-label="${U.who}">
+  return `<svg class="kur" data-mood="${mood}" viewBox="0 0 200 220" role="img" aria-label="${who()}">
   <path d="M44 84 C38 116 40 140 50 152 L150 152 C160 140 162 116 156 84 C150 28 50 28 44 84Z" fill="#24405f"/>
   <path d="M89 138 L89 166 L111 166 L111 138Z" fill="#efcab4"/>
   <path d="M28 220 C32 182 60 163 100 161 C140 163 168 182 172 220Z" fill="#f4f4f7"/>
@@ -130,8 +142,8 @@ function typeInto(el, text) {
 let toastT = null;
 function toast(text, mood = 'neutral', ms = 6000) {
   const t = $('#toast');
-  t.innerHTML = `<div class="av">${kurisu(mood)}</div><div class="bub"><b class="n">${U.who}</b><span></span></div><button class="x" aria-label="×">×</button>`;
-  t.classList.add('on'); typeInto(t.querySelector('.bub span'), text);
+  t.innerHTML = `<div class="av">${kurisu(mood)}</div><div class="bub"><b class="n">${who()}</b><span></span></div><button class="x" aria-label="×">×</button>`;
+  t.classList.add('on'); if (/</.test(text)) t.querySelector('.bub span').innerHTML = text; else typeInto(t.querySelector('.bub span'), text);
   t.querySelector('.x').onclick = () => t.classList.remove('on');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
 }
@@ -145,6 +157,7 @@ function drawXP() {
   $('#rank').textContent = U.ranks[r];
   $('#xpn').textContent = P.xp + ' XP';
   $('#xpbar i').style.width = (rankFrac(P.xp) * 100).toFixed(1) + '%';
+  drawWho();
 }
 function floatXP(n, at) {
   const f = document.createElement('div'); f.className = 'fxp'; f.textContent = '+' + n + ' XP';
@@ -153,11 +166,15 @@ function floatXP(n, at) {
   document.body.appendChild(f); setTimeout(() => f.remove(), 1400);
 }
 function addXP(n, at) {
+  n = Math.round(n * XPMUL);
   const before = rankOf(P.xp);
   P.xp += n; save(); drawXP(); floatXP(n, at);
   const bar = $('#xpbar'); bar.classList.remove('glow'); void bar.offsetWidth; bar.classList.add('glow');
   const after = rankOf(P.xp);
-  if (after > before) setTimeout(() => celebrate({ title: U.levelUp, sub: U.ranks[after], xp: 0, line: pick(LINES.levelup), level: true }), 600);
+  if (after > before) setTimeout(() => {
+    if (before < NAME_RANK && after >= NAME_RANK) { drawWho(); celebrate({ title: U.nameTitle, sub: U.guideName, xp: 0, line: LINES.nameReveal || '', level: true }); }
+    else celebrate({ title: U.levelUp, sub: U.ranks[after], xp: 0, line: pick(LINES.levelup), level: true });
+  }, 600);
 }
 let nixVal = null;
 function meter() {
@@ -273,7 +290,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal
 
 function lockedModal(m) {
   const need = [...ancestors(m.id)].filter(id => !isDone(id)).map(id => BY[id].title);
-  openModal(`<div class="say"><div class="av">${kurisu('annoyed')}</div><div class="bub">${m.special ? LINES.lockedSpecial : LINES.locked}</div></div>
+  openModal(`<div class="say"><div class="av">${kurisu('annoyed')}</div><div class="bub">${m.special ? (LINES['locked_' + m.id] || LINES.lockedSpecial) : LINES.locked}</div></div>
    <h2>${m.title}</h2><p>${U.lockedNeed} <b>${need.join(', ')}</b>.</p>
    ${m.special ? '' : `<p>${U.lockedSkip}</p>`}
    <div class="nav"><button class="btn" data-x="close">${U.notNow}</button>${m.special ? '' : `<button class="btn pri" data-x="skip">${U.startSkip}</button>`}</div>`);
@@ -289,7 +306,7 @@ function skipTest(m) {
   const qs = shuffle(ids.flatMap(id => shuffle(BY[id].quiz.map((q, i) => Object.assign({ key: id + ':' + i }, q))).slice(0, per)));
   runQuiz(mbox, qs, {
     title: U.skipTitle + m.title,
-    need: Math.ceil(qs.length * 0.8),
+    need: Math.ceil(qs.length * SKIPNEED),
     onEnd: (ok, html) => {
       if (ok) { ids.forEach(id => markDone(id, 'skip')); save(); renderMap(); setTimeout(() => addXP(30 * ids.length), 200); }
       return `<div class="say"><div class="av">${kurisu(ok ? 'surprised' : 'annoyed')}</div><div class="bub">${ok ? LINES.skipPass : LINES.skipFail}</div></div>${html}
@@ -303,6 +320,20 @@ function skipTest(m) {
   };
 }
 
+/* guide name: anonymous lab member until rank NAME_RANK, then revealed */
+const NAME_RANK = 3;
+const named = () => rankOf(P.xp) >= NAME_RANK;
+function who() { return named() ? U.guideName : U.guideAnon; }
+function drawWho() {
+  const b = document.querySelector('[data-i="brandSub"]'); if (b) b.textContent = named() ? U.brandSubNamed : U.brandSub;
+  $$('.bub .n').forEach(e => { e.textContent = who(); });
+}
+/* explanation for a wrong option: what is wrong and how to fix it */
+function wrongBox(q, k, retry) {
+  const why = (q.wr && q.wr[k]) || U.wrFallback;
+  return `<div class="wrongbox anim"><div class="wh">${U.youChose} <b>${q.a[k]}</b></div><p><b>${U.whatWrong}</b> ${why}</p>${retry ? `<p class="qmeta">${U.tryAgain}</p>` : ''}</div>`;
+}
+
 /* ---------- quiz engine ---------- */
 function runQuiz(root, qs, { title, need, onEnd, onAnswer }) {
   let i = 0, score = 0, streak = 0;
@@ -313,7 +344,7 @@ function runQuiz(root, qs, { title, need, onEnd, onAnswer }) {
       root.innerHTML = onEnd(ok, `<h2>${title}</h2><div class="score">${score} / ${qs.length}</div><p class="qmeta">${U.need}${need}</p>`, score);
       return;
     }
-    const q = qs[i];
+    const q = qs[i], qT = performance.now();
     const order = shuffle(q.a.map((t, k) => k));
     root.innerHTML = `<h2>${title}</h2><div class="qprog"><i style="width:${i / qs.length * 100}%"></i></div><p class="qmeta">${U.qOf.replace('{i}', i + 1).replace('{n}', qs.length).replace('{s}', score)}</p>
       <div class="q anim"><div class="say" style="margin-top:12px"><div class="av">${kurisu('neutral')}</div><div class="bub" id="qsay">${U.think}</div></div>
@@ -321,6 +352,7 @@ function runQuiz(root, qs, { title, need, onEnd, onAnswer }) {
     root.querySelector('.opts').onclick = e => {
       const b = e.target.closest('.opt'); if (!b) return;
       const k = +b.dataset.k, right = k === q.c;
+      if (right && performance.now() - qT < 2500 && typeof theory === 'function') setTimeout(() => theory('tachyon'), 900);
       if (right) { score++; streak++; SFX.right(); } else { streak = 0; SFX.wrong(); b.classList.add('shake'); }
       if (onAnswer) onAnswer(q, right);
       root.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (+o.dataset.k === q.c) o.classList.add('ok'); });
@@ -328,7 +360,7 @@ function runQuiz(root, qs, { title, need, onEnd, onAnswer }) {
       const line = right ? (streak >= 3 && streak % 3 === 0 ? pick(LINES.streak) : pick(LINES.right)) : pick(LINES.wrong);
       typeInto($('#qsay', root), line);
       setMood(root.querySelector('.q'), right ? (streak >= 3 ? 'happy' : 'smug') : 'annoyed');
-      $('#qfb', root).innerHTML = `<div class="why anim">${q.why}</div><div class="nav"><span></span><button class="btn pri" id="qn">${i + 1 < qs.length ? U.nextQ : U.result}</button></div>`;
+      $('#qfb', root).innerHTML = `${right ? '' : wrongBox(q, k)}<div class="why anim">${right ? '' : `<b>${U.rightIs}</b> ${q.a[q.c]}. `}${q.why}</div><div class="nav"><span></span><button class="btn pri" id="qn">${i + 1 < qs.length ? U.nextQ : U.result}</button></div>`;
       $('#qn', root).onclick = () => { SFX.click(); i++; show(); };
       $('#qn', root).focus();
     };
@@ -389,7 +421,7 @@ function renderTab() {
           setTimeout(() => {
             P.xp += xp; save(); meter();
             celebrate({ title: U.passed, sub: cur.title, xp, line: perfect ? pick(LINES.perfect) : (nextLesson() ? LINES.pass : LINES.done) })
-              .then(() => { if (nxt.some(m => m.special)) toast(LINES.specialOpen, 'surprised', 9000); });
+              .then(() => { { const sp = nxt.find(m => m.special); if (sp) toast(LINES['open_' + sp.id] || LINES.specialOpen, 'surprised', 9000); } });
           }, 350);
         }
         return `<div class="say"><div class="av">${kurisu(ok ? 'happy' : 'annoyed')}</div><div class="bub">${ok ? (nextLesson() ? LINES.pass : LINES.done) : LINES.fail}</div></div>${html}
@@ -435,7 +467,7 @@ function renderStep() {
   lb.innerHTML = `<div class="dots">${m.steps.map((_, k) => `<span class="${k < n ? 'on' : k === n ? 'cur' : ''}"></span>`).join('')}</div>
    <p class="qmeta">${U.stepOf.replace('{i}', n + 1).replace('{n}', m.steps.length)}${s.kind ? ' · <b>' + U.kinds[s.kind] + '</b>' : ''}</p>
    <div class="stepwrap anim">
-   <div class="say"><div class="av">${kurisu(s.m)}</div><div class="bub"><b class="n">${U.who}</b><span id="ks"></span></div></div>
+   <div class="say"><div class="av">${kurisu(s.m)}</div><div class="bub"><b class="n">${who()}</b><span id="ks"></span></div></div>
    <div class="txt">${s.h}</div><div id="wslot"></div>
    ${s.task ? `<div class="task ${needT ? '' : 'ok'}" id="task"><b>${U.task}</b> ${s.task.t}<span class="pill">${needT ? U.taskTodo : U.taskDone}</span></div>` : ''}
    ${s.cp ? `<div class="cp" id="cp"><div class="cph">${U.cpTitle}</div><h3>${s.cp.q}</h3><div class="opts">${cpOrder(key, s.cp.a.length).map(k => `<button class="opt${!needCp && k === s.cp.c ? ' ok' : ''}" data-k="${k}" ${needCp ? '' : 'disabled'}>${s.cp.a[k]}</button>`).join('')}</div><div id="cpfb">${needCp ? '' : `<div class="why">${s.cp.why}</div>`}</div></div>` : ''}
@@ -469,7 +501,7 @@ function renderStep() {
       typeInto($('#ks'), pick(LINES.right)); setMood(lb.querySelector('.say'), 'smug'); gate();
     } else {
       SFX.wrong(); b.classList.add('no', 'shake'); b.disabled = true;
-      $('#cpfb').innerHTML = `<div class="why anim">${s.cp.hint || U.cpRetry}</div>`;
+      $('#cpfb').innerHTML = wrongBox(s.cp, k, true);
       typeInto($('#ks'), pick(LINES.wrong)); setMood(lb.querySelector('.say'), 'annoyed');
     }
   };
@@ -532,7 +564,7 @@ function renderCheats() {
   setView('cheats');
   $('#ch').innerHTML = `<div class="say"><div class="av">${kurisu('smug')}</div><div class="bub">${LINES.cheats}</div></div>
    <div class="cheats">${REAL.filter(m => m.cheat).map(m => {
-     const open = isDone(m.id);
+     const open = isDone(m.id) || WPERK === 'sheets';
      return `<article class="sheet ${open ? '' : 'locked'}${m.special ? ' special' : ''}"><h3><span class="g">${m.glyph}</span>${m.title}</h3>
        <div class="sbody">${m.cheat.map(([t, b]) => `<div class="it"><b>${t}</b><div>${b}</div></div>`).join('')}</div>
        ${open ? '' : `<div class="veil">${LOCK}<span>${U.cheatLocked}</span></div>`}</article>`;
@@ -544,15 +576,16 @@ function renderGadget() {
   setView('gadget');
   const G = window.GADGET[LANG] || window.GADGET.ru;
   $('#gd').innerHTML = `<div class="ghead"><h1>${G.title}</h1><p class="lead">${G.lead}</p></div>
-    <div class="say"><div class="av">${kurisu('annoyed')}</div><div class="bub"><b class="n">${U.who}</b><span id="gks"></span></div></div>
+    <div class="say"><div class="av">${kurisu('annoyed')}</div><div class="bub"><b class="n">${who()}</b><span id="gks"></span></div></div>
     <div id="gw"></div>
     <div class="txt">${G.body}</div>
     <div id="gw2"></div>
     <h2 class="sec">${G.papersH}</h2>
     <div class="papers">${G.papers.map(paperCard).join('')}</div>`;
   typeInto($('#gks'), G.intro);
-  const s1 = WIDGETS.phonewave($('#gw'), { goal: g => egg(g) });
-  const s2 = WIDGETS.dilation($('#gw2'));
+  const s1 = WIDGETS.phonewave($('#gw'), { goal: g => egg(g), dmail: m => (typeof dmail === 'function' ? dmail(m) : null) });
+  const s2 = WIDGETS.dilation($('#gw2'), { goal: g => { if (typeof theory === 'function') theory(g); } });
+  if (typeof worldCard === 'function') $('#gw').insertAdjacentHTML('beforebegin', worldCard(true));
   stop = () => { s1(); s2(); };
 }
 
@@ -598,9 +631,12 @@ function route() {
   if (h === 'cheats') renderCheats();
   else if (h === 'review') renderReview(false);
   else if (h === 'phonewave') renderGadget();
+  else if (h === 'journal' && typeof renderJournal === 'function') renderJournal();
+  else if (h === 'calc' && typeof renderCalc === 'function') renderCalc();
   else if (h && BY[h]) openLesson(h);
   else goHome();
   meter(); drawEggs();
+  if (typeof labTick === 'function') labTick();
   if (h && h !== 'map') window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -608,7 +644,7 @@ $('#go').onclick = () => { SFX.click(); const n = nextLesson(); location.hash = 
 $('#teaserBtn').onclick = () => { const sp = COURSE.find(m => m.special); if (!sp) return; if (state(sp) === 'lock') lockedModal(sp); else location.hash = sp.id; };
 $('#reset').onclick = e => {
   const b = e.currentTarget;
-  if (b.dataset.arm) { P = { done: {}, step: {}, xp: 0, gate: {}, rev: {}, seen: [], snd: P.snd, eggs: {} }; save(); b.textContent = U.reset; delete b.dataset.arm; nixVal = null; location.hash = 'map'; route(); return; }
+  if (b.dataset.arm) { P = { done: {}, step: {}, xp: 0, gate: {}, rev: {}, seen: [], snd: P.snd, eggs: {} }; save(); b.textContent = U.reset; delete b.dataset.arm; nixVal = null; if (typeof applyWorld === 'function') applyWorld(); location.hash = 'map'; route(); return; }
   b.dataset.arm = 1; b.textContent = U.resetSure;
   setTimeout(() => { if (b.dataset.arm) { delete b.dataset.arm; b.textContent = U.reset; } }, 4000);
 };
