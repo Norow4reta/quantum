@@ -25,9 +25,8 @@ renderStep = (orig => function () {
     const d = document.createElement('details'); d.className = 'plain'; d.open = !P.plainOff;
     d.innerHTML = `<summary><span>${EZ().plain}</span></summary><div class="pbody">${txt}</div>`;
     d.addEventListener('toggle', () => { P.plainOff = !d.open; save(); });
-    box.after(d);
+    box.before(d);
   }
-  glossify($('#lb .stepwrap'));
 })(renderStep);
 
 /* ---------- glossary ---------- */
@@ -46,6 +45,7 @@ function glossify(root) {
   const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
   for (let node of nodes) {
     for (const g of list) {
+      if (used.size >= 9) break;
       if (used.has(g.id)) continue;
       const m = g.rx.exec(node.data); if (!m) continue;
       used.add(g.id);

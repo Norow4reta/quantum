@@ -46,6 +46,8 @@ An interactive quantum physics course laid out as a lesson tree. Languages: Russ
 | `bg.js` | анимированные фоны мировых линий |
 | `feedback.js` | форма отзыва |
 | `easy.js` | слой для новичков: «Проще говоря», словарик, подробные пересказы, фильтры шпаргалок |
+| `easy2.js` | сноски «что тут что» под формулами, «Зачем этот урок», напоминания прочитать статью, язык оригинала статей |
+| `learn.{ru,en,uk}.js` | данные для easy2: расшифровка формул (FLEG), применение уроков (APPLY), словарик методов и приборов |
 | `plain.ru.js`, `plain.en.js`, `plain.uk.js` | тексты «Проще говоря» (`PLAIN[язык][урок][шаг]`) и словарик (`GLOSS[язык]`) |
 | `papers.ru.js`, `papers.en.js`, `papers.uk.js` | подробные пересказы статей по DOI (`PX[язык][doi] = {bg, plain, next}`) |
 
