@@ -380,6 +380,23 @@ details.plain .pbody{padding:0 0 14px;font-size:16px;line-height:1.65}
 .steppaper{margin:12px 0 0;font-size:14px;color:var(--mut)}.steppaper .lnkb{text-align:left}
 .plang{font-size:13.5px;color:var(--mut);margin:6px 0}
 .paper.flash{animation:pflash 1.6s ease}@keyframes pflash{0%,40%{box-shadow:0 0 0 3px var(--cyan)}100%{box-shadow:0 0 0 0 transparent}}
+/* v7: quanta, observation card, shop */
+.qcard{margin:18px 0 0;padding:14px 16px;border:1px solid rgba(120,220,235,.35);border-radius:14px;background:linear-gradient(135deg,rgba(33,182,204,.16),rgba(20,26,40,.55));position:relative;color:#e9edf5;backdrop-filter:blur(6px)}
+.qh{display:flex;justify-content:space-between;gap:8px;padding-right:30px;font-size:12.5px;color:#b9c3d3;text-transform:uppercase;letter-spacing:.05em}.qh b{color:#7fe0ee}
+.qcard h3{margin:4px 0 8px;font-size:18px;color:#fff}
+.qbar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),#e8b64c);border-radius:99px;transition:width .6s}
+.qcard .qmeta{margin:6px 0;color:#b9c3d3}.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.qrow b{color:#fff;font-size:18px}
+.qcard .btn{text-decoration:none;background:var(--cyan);border-color:var(--cyan);color:#062a31}
+.qhint,.qfact{font-size:13.5px;color:#c6cedb;margin:10px 0 0}.qfact b{color:#fff}
+.qpast{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(232,182,76,.18);font-size:14px}
+.qhow{position:absolute;top:10px;right:12px}.qhow summary{list-style:none;cursor:pointer;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:12px;color:#c6cedb}
+.qhow summary::-webkit-details-marker{display:none}.qhow[open]{position:static}.qhow[open] summary{position:absolute;top:10px;right:12px}.qhow p{font-size:13.5px;color:#c6cedb;margin:10px 0 0}
+.qhave{font-size:16px}.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:0 0 28px}
+.shopit{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:flex;flex-direction:column}
+.shopit.owned{border-color:color-mix(in srgb,var(--cyan) 50%,var(--line))}.shopit h3{margin:6px 0 4px;font-size:16.5px}.shopit p{margin:0 0 12px;color:var(--mut);font-size:14.5px;flex:1}
+.qact{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qown{font-size:13.5px;color:var(--ok);font-weight:700}
+.qsw{display:flex;gap:6px}.qsw i{width:28px;height:28px;border-radius:50%}.qav{width:72px;height:80px}.qav svg{width:100%;height:100%}
+.hintb{margin-top:10px}.opt.gone{opacity:.35;text-decoration:line-through}
 </style>
 </head>
 <body data-view="home">
@@ -481,5 +498,6 @@ details.plain .pbody{padding:0 0 14px;font-size:16px;line-height:1.65}
 <script src="easy.js"></script>
 <script src="easy2.js"></script>
 <script src="bg.js"></script>
+<script src="quanta.js"></script>
 </body>
 </html>
