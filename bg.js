@@ -20,137 +20,125 @@ const BG = (function () {
   // state per scene, created lazily
   let st = {};
 
-  function starfield(c, w, h, t, k = 1) {
-    for (const s of stars) { const a = (.35 + .35 * Math.sin(t * 1.3 + s.p)) * k; c.fillStyle = `rgba(230,236,255,${a})`; c.fillRect(s.x * w, s.y * h, s.s, s.s); }
+  /* soft, slowly drifting colour fields under every scene */
+  const ease = x => .5 - .5 * Math.cos(x);
+  function blobs(c, w, h, t, cols) {
+    const s = Math.max(w, h);
+    cols.forEach((col, i) => {
+      const x = w * (.5 + .38 * Math.sin(t * .05 * (i + 1) + i * 2.1)), y = h * (.5 + .34 * Math.cos(t * .043 * (i + 1.3) + i * 1.3));
+      const r = s * (.42 + .08 * Math.sin(t * .07 + i));
+      const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},.30)`); g.addColorStop(1, `rgba(${col},0)`);
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+    });
   }
+  function glow(c, x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+  const center = (w, h) => [w * (w > 900 ? .46 : .5), h * (w > 900 ? .42 : .3)];
   const S = {
     alpha(c, w, h, t) {
-      const src = [[.18 * w, .85 * h, '33,182,204'], [.86 * w, .12 * h, '208,87,75']], mx = Math.hypot(w, h) * .8;
+      blobs(c, w, h, t, ['33,182,204', '168,52,42', '60,90,180']);
+      const [cx, cy] = center(w, h), mx = Math.hypot(w, h) * .6;
       c.lineWidth = 2;
-      for (const [x, y, col] of src) for (let k = 0; k < 18; k++) {
-        const r = (k * 46 + t * 22) % mx; const a = .16 * (1 - r / mx);
-        c.strokeStyle = `rgba(${col},${a})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+      for (let k = 0; k < 9; k++) {
+        const r = ((k / 9 + t * .018) % 1) * mx, a = .16 * Math.sin(Math.PI * r / mx);
+        c.strokeStyle = `rgba(160,230,240,${a})`; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.stroke();
       }
     },
     beta(c, w, h, t) {
-      const cx = w * .46, cy = Math.min(h * .46, 300), R = Math.max(24, Math.min(64, Math.min(w, 900) * .06));
-      // gravitationally lensed stars
-      for (const s of stars) {
-        let dx = s.x * w - cx, dy = s.y * h - cy; const d2 = dx * dx + dy * dy, f = 1 + (R * 1.6) ** 2 / Math.max(d2, 1);
-        dx *= f; dy *= f; if (Math.hypot(dx, dy) < R * 1.25) continue;
-        const a = .3 + .3 * Math.sin(t * 1.3 + s.p); c.fillStyle = `rgba(230,236,255,${a})`; c.fillRect(cx + dx, cy + dy, s.s, s.s);
-      }
-      const st0 = st.beta || (st.beta = Array.from({ length: 700 }, () => ({ r: rnd(1.5, 4), a: rnd(0, TAU), w: 0 })));
-      const disk = front => {
-        for (const p of st0) {
-          p.a += .006 / Math.pow(p.r / 2, 1.5);
-          const sn = Math.sin(p.a); if ((sn > 0) !== front) continue;
-          const x = cx + Math.cos(p.a) * p.r * R, y = cy + sn * p.r * R * .22;
-          const dop = 1 - .55 * Math.cos(p.a), heat = 1.4 - p.r / 3.6;
-          c.fillStyle = `rgba(255,${150 + 90 * heat | 0},${60 + 80 * heat | 0},${Math.min(.85, .25 * dop * (1.2 + heat))})`;
-          c.fillRect(x, y, 2.6, 1.8);
+      blobs(c, w, h, t, ['43,94,168', '220,130,60', '30,40,90']);
+      const [cx, cy] = center(w, h), R = Math.max(26, Math.min(70, Math.min(w, 900) * .06));
+      glow(c, cx, cy, R * 5, '255,170,90', .22 + .05 * Math.sin(t * .6));
+      const ring = (front) => {
+        for (let i = 0; i < 3; i++) {
+          const rx = R * (2.1 + i * .55), ry = rx * .24, rot = -.18;
+          c.lineWidth = R * (.32 - i * .07); c.lineCap = 'round';
+          c.strokeStyle = `rgba(255,${200 - i * 30},${140 - i * 30},${.55 - i * .14})`;
+          c.beginPath(); c.ellipse(cx, cy, rx, ry, rot, front ? 0 : Math.PI, front ? Math.PI : TAU); c.stroke();
         }
       };
-      disk(false);
-      // lensed image of the far side of the disk arching over the hole
-      c.lineWidth = R * .16; c.strokeStyle = 'rgba(255,190,110,.28)';
-      c.beginPath(); c.ellipse(cx, cy, R * 1.55, R * 1.35, 0, Math.PI, TAU); c.stroke();
-      const g = c.createRadialGradient(cx, cy, R * .9, cx, cy, R * 1.35);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.25, 'rgba(255,210,150,.75)'); g.addColorStop(1, 'rgba(255,160,80,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.35, 0, TAU); c.fill();
-      c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
-      disk(true);
+      ring(false);
+      c.lineWidth = R * .12; c.strokeStyle = 'rgba(255,210,160,.35)'; c.beginPath(); c.ellipse(cx, cy, R * 1.5, R * 1.3, 0, Math.PI, TAU); c.stroke();
+      glow(c, cx, cy, R * 1.45, '255,220,180', .7);
+      const g = c.createRadialGradient(cx, cy, R * .7, cx, cy, R * 1.05); g.addColorStop(0, '#05060a'); g.addColorStop(1, 'rgba(5,6,10,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.05, 0, TAU); c.fill();
+      ring(true);
+      for (let i = 0; i < 14; i++) { const a = t * (.5 - i * .02) + i * 2.4, rx = R * (2 + (i % 5) * .4); const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * rx * .24; glow(c, x, y, 6, '255,230,200', .5 * (.6 + .4 * -Math.cos(a))); }
     },
     gamma(c, w, h, t) {
-      const s = st.gamma || (st.gamma = {
-        open: Array.from({ length: 6 }, (_, i) => ({ y: (i + .7) / 6.4, a: [0, 0, 0, 0, 0], g: [0, 0, 0, 0, 0], ph: [0, 1, 2, 3, 4].map(() => rnd(0, TAU)), next: 0 })),
-        closed: Array.from({ length: 3 }, () => ({ x: rnd(.1, .9), y: rnd(.15, .85), vx: rnd(-.01, .01), vy: rnd(-.008, .008), r: rnd(18, 34), k: 2 + (Math.random() * 4 | 0), next: 0 }))
-      });
+      blobs(c, w, h, t, ['46,125,91', '33,182,204', '90,160,80']);
+      const n = 5, H = Math.min(h, 1000);
       c.lineCap = 'round';
-      for (const o of s.open) {
-        if (t > o.next) { o.next = t + rnd(3, 6); o.g = o.g.map((_, n) => Math.random() < .45 ? rnd(4, 18) / (n + 1) : 0); }
-        o.a = o.a.map((v, n) => v + (o.g[n] - v) * .02);
-        const y0 = o.y * Math.min(h, 820); c.beginPath();
-        for (let x = 0; x <= w; x += 6) {
-          let y = y0; for (let n = 0; n < 5; n++) y += o.a[n] * Math.sin((n + 1) * Math.PI * x / w) * Math.cos((n + 1) * 1.6 * t + o.ph[n]);
+      for (let i = 0; i < n; i++) {
+        const y0 = H * (i + .8) / (n + .6), ph = i * 1.7;
+        const a1 = 22 * ease(t * .35 + ph), a2 = 12 * ease(t * .23 + ph * 2), a3 = 7 * ease(t * .17 + ph * 3);
+        c.beginPath();
+        for (let x = 0; x <= w; x += 8) {
+          const u = x / w, y = y0 + a1 * Math.sin(Math.PI * u) * Math.cos(t * 1.1 + ph) + a2 * Math.sin(2 * Math.PI * u) * Math.cos(t * 1.7 + ph) + a3 * Math.sin(3 * Math.PI * u) * Math.cos(t * 2.3 + ph);
           x ? c.lineTo(x, y) : c.moveTo(x, y);
         }
-        c.strokeStyle = 'rgba(76,197,140,.18)'; c.lineWidth = 8; c.stroke();
-        c.strokeStyle = 'rgba(150,240,200,.7)'; c.lineWidth = 1.8; c.stroke();
+        c.strokeStyle = 'rgba(120,230,180,.12)'; c.lineWidth = 10; c.stroke();
+        c.strokeStyle = 'rgba(170,245,210,.55)'; c.lineWidth = 2; c.stroke();
       }
-      for (const o of s.closed) {
-        if (t > o.next) { o.next = t + rnd(4, 8); o.k = 2 + (Math.random() * 5 | 0); }
-        o.x += o.vx / 60; o.y += o.vy / 60; if (o.x < .05 || o.x > .95) o.vx *= -1; if (o.y < .1 || o.y > .9) o.vy *= -1;
-        const X = o.x * w, Y = o.y * Math.min(h, 820); c.beginPath();
-        for (let i = 0; i <= 64; i++) { const th = i / 64 * TAU, r = o.r * (1 + .18 * Math.sin(o.k * th + 2.2 * t) + .07 * Math.sin((o.k + 2) * th - 3 * t)); const x = X + r * Math.cos(th), y = Y + r * Math.sin(th); i ? c.lineTo(x, y) : c.moveTo(x, y); }
-        c.strokeStyle = 'rgba(33,182,204,.14)'; c.lineWidth = 7; c.stroke();
-        c.strokeStyle = 'rgba(160,235,245,.6)'; c.lineWidth = 1.6; c.stroke();
+      for (let i = 0; i < 3; i++) {
+        const X = w * (.2 + .3 * i) + 30 * Math.sin(t * .2 + i), Y = H * (.25 + .25 * (i % 2)) + 20 * Math.cos(t * .17 + i), r0 = 26 + 6 * i, k = 3 + i;
+        c.beginPath();
+        for (let j = 0; j <= 72; j++) { const th = j / 72 * TAU, r = r0 * (1 + .16 * Math.sin(k * th + t * 1.2) * ease(t * .3 + i)); const x = X + r * Math.cos(th), y = Y + r * Math.sin(th); j ? c.lineTo(x, y) : c.moveTo(x, y); }
+        c.strokeStyle = 'rgba(160,235,245,.14)'; c.lineWidth = 9; c.stroke(); c.strokeStyle = 'rgba(190,245,250,.6)'; c.lineWidth = 2; c.stroke();
       }
     },
     delta(c, w, h, t) {
-      const cx = w * .5, cy = Math.min(h * .45, 280), Rm = Math.hypot(w, Math.min(h, 800)) * .55;
-      starfield(c, w, h, t, .6);
-      for (let k = 1; k <= 14; k++) { const r = Rm * (k / 14) ** 2; c.strokeStyle = `rgba(170,120,240,${.22 - k * .012})`; c.lineWidth = 1; c.beginPath(); c.ellipse(cx, cy, r, r * .42, -.25, 0, TAU); c.stroke(); }
-      const ps = st.delta || (st.delta = Array.from({ length: 320 }, () => ({ r: rnd(10, 1), a: rnd(0, TAU) })).map(p => (p.r = rnd(20, Rm), p)));
-      c.lineWidth = 1.3;
-      for (const p of ps) {
-        const x0 = cx + Math.cos(p.a) * p.r, y0 = cy + Math.sin(p.a) * p.r * .42;
-        p.a += 18 / Math.pow(p.r, 1.1); p.r -= .25 + 140 / p.r;
-        if (p.r < 4) { p.r = rnd(Rm * .5, Rm); p.a = rnd(0, TAU); continue; }
-        const x1 = cx + Math.cos(p.a) * p.r, y1 = cy + Math.sin(p.a) * p.r * .42, a = Math.min(.95, 60 / p.r);
-        c.strokeStyle = `rgba(215,180,255,${a})`; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+      blobs(c, w, h, t, ['107,63,160', '60,40,120', '170,90,200']);
+      const [cx, cy] = center(w, h), Rm = Math.min(Math.hypot(w, h) * .5, 700);
+      c.lineCap = 'round';
+      for (let arm = 0; arm < 5; arm++) {
+        c.beginPath();
+        for (let s = 0; s <= 1.001; s += .02) {
+          const r = Rm * Math.pow(s, 1.8), a = arm / 5 * TAU + t * .12 + 5 * (1 - s);
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .55;
+          s ? c.lineTo(x, y) : c.moveTo(x, y);
+        }
+        c.strokeStyle = 'rgba(200,160,255,.10)'; c.lineWidth = 14; c.stroke();
+        c.strokeStyle = 'rgba(220,190,255,.35)'; c.lineWidth = 2; c.stroke();
       }
-      const pr = 10 + 4 * Math.sin(t * 7) + 3 * Math.sin(t * 13);
-      const g = c.createRadialGradient(cx, cy, 0, cx, cy, pr * 4); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.2, 'rgba(220,190,255,.6)'); g.addColorStop(1, 'rgba(120,60,200,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, pr * 4, 0, TAU); c.fill();
+      for (let i = 0; i < 40; i++) {
+        const s = ((i / 40) + t * .03) % 1, r = Rm * Math.pow(1 - s, 1.8), a = i * 2.39 + t * .12 + 5 * s;
+        glow(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r * .55, 5, '235,215,255', .6 * s);
+      }
+      glow(c, cx, cy, 70 + 8 * Math.sin(t * 1.2), '210,170,255', .55); glow(c, cx, cy, 18, '255,255,255', .95);
     },
     epsilon(c, w, h, t) {
-      const cx = w * .5, cy = Math.min(h * .48, 300), base = Math.max(22, Math.min(50, Math.min(w, 900) * .045));
-      const fx = z => cx + Math.sin(z * 4 + t * .7) * base * 1.2 * (1 - z), fy = z => cy + Math.cos(z * 3 + t * .5) * base * .8 * (1 - z);
-      // far mouth: another sky
-      const far = c.createRadialGradient(fx(1), fy(1), 0, fx(1), fy(1), base * 1.1);
-      far.addColorStop(0, 'rgba(255,240,210,.95)'); far.addColorStop(.5, 'rgba(255,170,90,.5)'); far.addColorStop(1, 'rgba(255,120,60,0)');
-      c.fillStyle = far; c.beginPath(); c.arc(fx(1), fy(1), base * 1.1, 0, TAU); c.fill();
-      const N = 26, sp = (t * .12) % (1 / N);
-      for (let i = N; i >= 1; i--) {
-        const z = i / N - sp; if (z <= .04) continue;
-        const r = base / z, a = Math.min(.55, (1 - z) * .7) * Math.min(1, (z - .04) * 8);
-        c.strokeStyle = `rgba(255,${150 + 80 * z | 0},${80 + 60 * z | 0},${a})`; c.lineWidth = 1 + (1 - z) * 2.5;
-        c.beginPath(); c.ellipse(fx(z), fy(z), r, r * .86, Math.sin(t * .3) * .3, 0, TAU); c.stroke();
-      }
-      // streaks rushing past
-      const sk = st.eps || (st.eps = Array.from({ length: 90 }, () => ({ a: rnd(0, TAU), z: rnd(.05, 1) })));
-      for (const s of sk) {
-        s.z -= .006; if (s.z < .03) { s.z = 1; s.a = rnd(0, TAU); }
-        const r0 = base * 1.4 / s.z, r1 = base * 1.4 / (s.z + .03);
-        c.strokeStyle = `rgba(255,220,180,${.6 * (1 - s.z)})`; c.lineWidth = 1;
-        c.beginPath(); c.moveTo(cx + Math.cos(s.a) * r1, cy + Math.sin(s.a) * r1); c.lineTo(cx + Math.cos(s.a) * r0, cy + Math.sin(s.a) * r0); c.stroke();
+      blobs(c, w, h, t, ['176,96,42', '220,160,80', '90,50,30']);
+      const [cx, cy] = center(w, h), base = Math.max(24, Math.min(54, Math.min(w, 900) * .05));
+      glow(c, cx, cy, base * 2.4, '255,225,180', .8);
+      const N = 16;
+      for (let i = 0; i < N; i++) {
+        const z = 1 - ((i / N + t * .035) % 1), r = base / Math.max(z, .06), a = Math.sin(Math.PI * (1 - z)) * .5;
+        const ox = Math.sin(t * .25 + z * 3) * base * (1 - z) * .8, oy = Math.cos(t * .2 + z * 2) * base * (1 - z) * .5;
+        c.strokeStyle = `rgba(255,${190 + 40 * z | 0},${130 + 60 * z | 0},${a})`; c.lineWidth = 1.5 + (1 - z) * 4;
+        c.beginPath(); c.ellipse(cx + ox, cy + oy, r, r * .9, 0, 0, TAU); c.stroke();
       }
     },
     zeta(c, w, h, t) {
-      const cx = w * .5, cy = Math.min(h * .5, 320), cyc = 14, ph = (t % cyc) / cyc;
-      const sep = Math.max(.08, 1 - ph ** 1.6) * Math.min(w, h) * .16, om = 1.2 / Math.pow(sep / 60, 1.5);
-      st.zang = (st.zang || 0) + om / 60;
-      const m = [[cx + Math.cos(st.zang) * sep, cy + Math.sin(st.zang) * sep * .5], [cx - Math.cos(st.zang) * sep, cy - Math.sin(st.zang) * sep * .5]];
-      const amp = 4 + 22 * ph ** 3, k = 0.045;
+      blobs(c, w, h, t, ['31,127,145', '40,90,140', '60,170,170']);
+      const [cx, cy] = center(w, h), ang = t * .6, sep = 46 + 10 * Math.sin(t * .2);
+      const m = [[cx + Math.cos(ang) * sep, cy + Math.sin(ang) * sep * .5], [cx - Math.cos(ang) * sep, cy - Math.sin(ang) * sep * .5]];
       const P = (x, y) => {
-        let dx = 0, dy = 0;
-        for (const [mx, my] of m) { const ex = mx - x, ey = my - y, d2 = ex * ex + ey * ey + 900; const f = 2600 / d2; dx += ex * f * .5; dy += ey * f * .5; }
         const rx = x - cx, ry = y - cy, r = Math.hypot(rx, ry) + 1, phi = Math.atan2(ry, rx);
-        const wv = amp * Math.sin(2 * phi - 2 * st.zang + k * r - t * 3) * 30 / Math.sqrt(r + 400);
-        return [x + dx + rx / r * wv, y + dy + ry / r * wv];
+        const well = 1800 / (r + 60), wv = 10 * Math.sin(2 * phi - 2 * ang + r * .03 - t * 1.4) * 40 / Math.sqrt(r + 300);
+        return [x - rx / r * well * .5 + rx / r * wv, y - ry / r * well * .5 + ry / r * wv];
       };
-      const step = 34; c.lineWidth = 1; c.strokeStyle = 'rgba(80,210,230,.26)';
-      for (let y = -step; y <= h + step; y += step) { c.beginPath(); for (let x = -step; x <= w + step; x += 12) { const [X, Y] = P(x, y); x === -step ? c.moveTo(X, Y) : c.lineTo(X, Y); } c.stroke(); }
-      for (let x = -step; x <= w + step; x += step) { c.beginPath(); for (let y = -step; y <= h + step; y += 12) { const [X, Y] = P(x, y); y === -step ? c.moveTo(X, Y) : c.lineTo(X, Y); } c.stroke(); }
-      for (const [mx, my] of m) { const g = c.createRadialGradient(mx, my, 0, mx, my, 16); g.addColorStop(0, 'rgba(230,250,255,.95)'); g.addColorStop(1, 'rgba(80,210,230,0)'); c.fillStyle = g; c.beginPath(); c.arc(mx, my, 16, 0, TAU); c.fill(); }
+      const step = 44; c.lineWidth = 1.2; c.strokeStyle = 'rgba(120,220,235,.28)';
+      for (let y = -step; y <= h + step; y += step) { c.beginPath(); for (let x = -step; x <= w + step; x += 14) { const [X, Y] = P(x, y); x === -step ? c.moveTo(X, Y) : c.lineTo(X, Y); } c.stroke(); }
+      for (let x = -step; x <= w + step; x += step) { c.beginPath(); for (let y = -step; y <= h + step; y += 14) { const [X, Y] = P(x, y); y === -step ? c.moveTo(X, Y) : c.lineTo(X, Y); } c.stroke(); }
+      for (const [mx, my] of m) glow(c, mx, my, 22, '220,250,255', .9);
     }
   };
 
   const layers = [];
   function addLayer(host, cls, dprCap) {
     const cv = document.createElement('canvas'); cv.className = 'wlsky ' + cls; cv.setAttribute('aria-hidden', 'true');
-    host.prepend(cv); layers.push({ cv, c: cv.getContext('2d'), host, dprCap, w: 0, h: 0, st: {} });
+    if (host === document.body) host.prepend(cv);
+    else { const box = document.createElement('div'); box.className = 'skybox'; box.setAttribute('aria-hidden', 'true'); box.appendChild(cv); host.prepend(box); }
+    layers.push({ cv, c: cv.getContext('2d'), host, dprCap, w: 0, h: 0, st: {} });
   }
   addLayer(document.querySelector('.hero'), 'sky-hero', 1.5);
   addLayer(document.querySelector('.lbar'), 'sky-bar', 1.5);
@@ -159,13 +147,14 @@ const BG = (function () {
   let last = 0, lastWorld = null, t0 = performance.now();
   function visible(L) {
     if (L.host === document.body) return true;
-    return L.host.offsetParent !== null || getComputedStyle(L.host).position === 'fixed';
+    if (L.host.offsetParent === null) return false;
+    const r = L.host.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight;
   }
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
     const still = RM.matches;
-    if (now - last < (still ? 1000 : 33)) return;
+    if (now - last < (still ? 1000 : 25)) return;
     last = now;
     const wid = (typeof curWorld === 'function' ? curWorld().id : 'alpha');
     if (wid !== lastWorld) {

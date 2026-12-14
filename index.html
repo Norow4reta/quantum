@@ -328,9 +328,13 @@ header .wrap{gap:12px}
 .cmopt.last{border-color:color-mix(in srgb,var(--cyan) 55%,var(--line))}
 /* v4: world-line skies */
 html{background:var(--bg)}body{background:transparent}
-.wlsky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .6s}
+.skybox{position:absolute;inset:0;pointer-events:none;clip-path:inset(0)}
+.wlsky{display:block;width:100%;pointer-events:none;transition:opacity .6s}
+.skybox .sky-hero{position:sticky;top:0;height:100vh;height:100lvh}
+.skybox .sky-bar{position:absolute;inset:0;height:100%}
+.hero{overflow:clip}
 .hero>.wrap,.lbar>.wrap{position:relative}.lbar{position:relative;overflow:hidden}
-.sky-page{position:fixed;z-index:-1;opacity:.16}
+.sky-page{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;opacity:.16}
 @media(prefers-color-scheme:dark){.sky-page{opacity:.4}}:root[data-theme=dark] .sky-page{opacity:.4}:root[data-theme=light] .sky-page{opacity:.16}
 .sky-bar{opacity:.75}
 body:not([data-world=alpha]) .hero::before{opacity:0}
@@ -347,6 +351,20 @@ body.wlshift .wlsky{animation:wlshift 1.2s ease}
 .chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:6px 14px;font:700 14px Manrope,sans-serif;cursor:pointer;min-height:36px}.chip.on{background:var(--cyan);border-color:var(--cyan);color:#062a31}
 .fbl{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}.fbtech{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
 .fbnote{font-size:13px;margin-top:8px}.fberr{color:var(--bad);font-size:14px;min-height:1em;margin:4px 0}
+/* v5: beginner layer */
+details.plain{margin:14px 0 4px;border-radius:14px;background:color-mix(in srgb,var(--cyan) 9%,var(--card));border:1px solid color-mix(in srgb,var(--cyan) 30%,var(--line));padding:0 16px}
+details.plain summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:800;color:var(--cyan2);min-height:44px}
+details.plain summary::-webkit-details-marker{display:none}
+details.plain summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details.plain[open] summary::before{transform:rotate(45deg)}
+details.plain .pbody{padding:0 0 14px;font-size:16px;line-height:1.65}
+.gl{border-bottom:1.5px dashed color-mix(in srgb,var(--red2) 70%,transparent);cursor:help}
+.gl:hover,.gl:focus-visible{background:color-mix(in srgb,var(--red2) 12%,transparent);outline:none;border-radius:2px}
+.pmore h4{margin:12px 0 4px;font-size:14.5px;color:var(--cyan2)}.pmore p{margin:0 0 6px}
+.chfilter{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
+.chsec .cst{cursor:default}.chsec .cst .cn{display:block;color:var(--ink);font-size:13.5px;margin:2px 0}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:0 0 30px}
+.glist div{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.glist dt{font-weight:800}.glist dd{margin:4px 0 0;color:var(--mut);font-size:14.5px}
 </style>
 </head>
 <body data-view="home">
@@ -436,6 +454,13 @@ body.wlshift .wlsky{animation:wlshift 1.2s ease}
 <script src="units.js"></script>
 <script src="lcalc.js"></script>
 <script src="feedback.js"></script>
+<script src="plain.ru.js"></script>
+<script src="plain.en.js"></script>
+<script src="plain.uk.js"></script>
+<script src="papers.ru.js"></script>
+<script src="papers.en.js"></script>
+<script src="papers.uk.js"></script>
+<script src="easy.js"></script>
 <script src="bg.js"></script>
 </body>
 </html>

@@ -252,7 +252,7 @@ document.addEventListener('focusin', e => { if (e.target.classList && e.target.c
 document.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('unit')) hideTip(); });
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('.unit'); if (el) { e.preventDefault(); e.stopPropagation(); unitCard(el.dataset.u, el.dataset.p || ''); } }, true);
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('unit')) { e.preventDefault(); unitCard(e.target.dataset.u, e.target.dataset.p || ''); } });
-addEventListener('scroll', () => { if (utipFor) showTip(utipFor); }, { passive: true });
+addEventListener('scroll', () => { if (utipFor && utipFor.classList.contains('unit')) showTip(utipFor); }, { passive: true });
 
 /* watch the content areas and wrap units in whatever gets rendered there */
 (function () {
